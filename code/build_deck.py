@@ -221,6 +221,9 @@ def s_title(prs):
     textbox(s, ML, Inches(6.55), Inches(6.0), Inches(0.4),
             "Portfolio and Asset Management \u00b7 group project", size=10,
             color=RGBColor(0x8F, 0xA2, 0xB6))
+    textbox(s, ML, Inches(6.90), Inches(7.0), Inches(0.4),
+            "Completed with \u8c46\u5305\u7535\u8111\u7248 and DeepSeek V4.1", size=9,
+            color=RGBColor(0x7C, 0x8E, 0xA2))
     textbox(s, W - MR - Inches(3.2), Inches(6.55), Inches(3.2), Inches(0.4),
             "Group members \u00b7 [names]", size=10,
             color=RGBColor(0x8F, 0xA2, 0xB6), align=PP_ALIGN.RIGHT)
@@ -677,6 +680,9 @@ def s_close(prs):
     textbox(s, ML, Inches(6.6), Inches(8.0), Inches(0.4),
             "Questions \u2014 including the ones we have not answered.", size=11,
             color=RGBColor(0x8F, 0xA2, 0xB6), italic=True)
+    textbox(s, W - MR - Inches(4.2), Inches(6.72), Inches(4.2), Inches(0.4),
+            "Completed with \u8c46\u5305\u7535\u8111\u7248 and DeepSeek V4.1", size=9,
+            color=RGBColor(0x7C, 0x8E, 0xA2), align=PP_ALIGN.RIGHT)
     notes(s, "14:00-15:00  Close with the ask, not a summary: a 5-10% sleeve, monthly oversight, no leverage "
              "line. Then invite the hard questions \u2014 capacity, the 2022 drawdown, and the fact that the "
              "reported Sharpe is a research-process number.")

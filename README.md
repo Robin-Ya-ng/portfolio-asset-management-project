@@ -5,6 +5,8 @@ risk-budgeting machinery of risk parity but replaces the assumption of stable ri
 instability: a two-state Markov regime probability, a per-asset trend gate and a bounded momentum tilt feed
 one constrained convex optimisation.
 
+> **Built with:** 豆包电脑版 (Doubao desktop) and DeepSeek V4.1.
+
 ## Deliverables
 
 | File | What it is |
