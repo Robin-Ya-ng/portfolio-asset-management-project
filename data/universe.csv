@@ -1,0 +1,14 @@
+asset,description,asset_class
+SPY,US large-cap equity,Equity
+EFA,Developed ex-US equity,Equity
+EEM,Emerging market equity,Equity
+VNQ,US REITs,Equity
+SHY,US Treasury 1-3y,Rates
+IEF,US Treasury 7-10y,Rates
+TLT,US Treasury 20y+,Rates
+LQD,US investment grade credit,Credit
+HYG,US high yield credit,Credit
+TIP,US TIPS,Credit
+GLD,Gold,Commodity
+USO,Crude oil,Commodity
+UUP,US dollar index,FX

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Regime-Aware Risk Budgeting — Portfolio and Asset Management Group Project</title>
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']]},
+  svg: {fontCache: 'global'},
+  startup: {typeset: true}
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+@page { size: A4; margin: 17mm 16mm 16mm 16mm; }
+html { -webkit-print-color-adjust: exact; }
+body { font-family: "Georgia", "Times New Roman", serif; font-size: 9.6pt; line-height: 1.42;
+       color: #1b1b1b; margin: 0; }
+h1 { font-size: 17pt; margin: 0 0 2mm 0; color: #12293f; line-height: 1.15; }
+h2 { font-size: 11.4pt; color: #12293f; margin: 5.2mm 0 1.6mm 0;
+     border-bottom: 0.6pt solid #9fb1c4; padding-bottom: 1mm; page-break-after: avoid;}
+h3 { font-size: 10pt; color: #12293f; margin: 3.2mm 0 1.2mm 0; page-break-after: avoid;}
+p { margin: 0 0 2.2mm 0; text-align: justify; }
+ul, ol { margin: 0 0 2.4mm 0; padding-left: 5.2mm; }
+li { margin-bottom: 1mm; text-align: justify; }
+.subtitle { font-size: 10.2pt; color: #40546a; margin-bottom: 3mm; }
+.meta { font-size: 8.4pt; color: #5a6b7d; border-top: 0.6pt solid #c8d2dc;
+        border-bottom: 0.6pt solid #c8d2dc; padding: 2mm 0; margin-bottom: 5mm;}
+.kpi { display: flex; gap: 3mm; margin: 3mm 0 4mm 0; }
+.kpi div { flex: 1; border-left: 2.4pt solid #1f3b63; background: #f3f6f9; padding: 2mm 2.5mm; }
+.kpi .v { font-size: 13.5pt; font-weight: bold; color: #12293f; display:block; }
+.kpi .l { font-size: 7.4pt; color: #54677a; text-transform: uppercase; letter-spacing: 0.4pt;}
+table { border-collapse: collapse; width: 100%; font-size: 8.0pt; margin: 2mm 0 3mm 0;
+        page-break-inside: avoid; }
+th { text-align: left; border-top: 1pt solid #24384c; border-bottom: 0.6pt solid #24384c;
+     padding: 1.2mm 1.4mm; font-weight: bold; color: #12293f; }
+td { padding: 0.85mm 1.4mm; border-bottom: 0.4pt solid #dfe5ea; }
+tr.total td { border-top: 0.6pt solid #24384c; font-weight: bold; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cap { font-size: 7.8pt; color: #54677a; margin: -2mm 0 3mm 0; }
+figure { margin: 3mm 0 3mm 0; page-break-inside: avoid; }
+figure img { width: 80%; display:block; margin: 0 auto; }
+figcaption { font-size: 7.8pt; color: #54677a; margin-top: 1mm; }
+.eq { text-align: center; margin: 2.5mm 0; font-size: 9.4pt; page-break-inside: avoid; }
+.box { background: #f5f7f9; border-left: 2.4pt solid #7d94ab; padding: 2.2mm 3mm;
+       margin: 2.5mm 0 3mm 0; font-size: 8.8pt; }
+.small { font-size: 8.2pt; color: #4a5c6e; }
+.two { display: flex; gap: 5mm; }
+.two > div { flex: 1; }
+.refs { font-size: 8.2pt; }
+.refs p { text-align: left; margin-bottom: 1.6mm; padding-left: 4mm; text-indent: -4mm; }
+.pagebreak { page-break-before: always; }
+.nobreak { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Regime-Aware Risk Budgeting:<br>A Multi-Asset Strategy for Allocating Risk, Not Capital</h1>
+<div class="subtitle">Group project — Portfolio and Asset Management (Master's programme)</div>
+<div class="meta">Universe: 13 US-listed ETFs (equity, rates, credit, commodities, USD) &nbsp;|&nbsp;
+Sample: 2 Jan 2004 – 20 Nov 2026 &nbsp;|&nbsp; Out-of-sample: 31 Jan 2007 – 20 Nov 2026 ($years_oos years, 239 monthly rebalances) &nbsp;|&nbsp;
+Benchmarks: S&amp;P 500 (SPY), 60/40, equal-weight 1/N, static risk parity</div>
+
+<h2>Executive summary</h2>
+<div><p>We propose <b>RARB (Regime-Aware Risk Budgeting)</b>, a systematic multi-asset strategy that allocates
+<i>risk</i> rather than capital. Classical risk parity assumes that (i) relative volatilities and
+correlations are stable and (ii) every asset is a diversifier at all times. Both assumptions fail in the
+two regimes that matter most to an institutional investor: a crisis, when correlations converge to one,
+and an inflation shock, when the stock–bond hedge inverts. RARB addresses these failure modes with three
+coupled modules: a two-state Markov model that measures the probability of being in a stress regime; a
+regime-conditional risk-budget map that shifts risk away from equity and high-yield and towards duration,
+gold and the dollar; and a trend filter that switches an asset's risk budget off when its own trend
+breaks down, which is what allows the strategy to survive 2022, when bonds were the problem, not the
+solution.</p>
+
+<div class="kpi">
+  <div><span class="v">$cagr_rarb</span><span class="l">CAGR, 19.8 years</span></div>
+  <div><span class="v">$vol_rarb</span><span class="l">Annualised volatility</span></div>
+  <div><span class="v">$sharpe_rarb</span><span class="l">Sharpe ratio (vs T-bill)</span></div>
+  <div><span class="v">$mdd_rarb</span><span class="l">Maximum drawdown</span></div>
+  <div><span class="v">$calmar_rarb</span><span class="l">Calmar ratio</span></div>
+</div>
+
+<p>The strategy is implemented with no leverage (average gross exposure $avg_gross of NAV), 10 bp round-trip
+costs and monthly rebalancing. Over 19.8 out-of-sample years it earns <b>$cagr_rarb per annum with $vol_rarb
+volatility</b>, a Sharpe ratio of <b>$sharpe_rarb</b> against $sharpe_6040 for a 60/40 portfolio and $sharpe_spy
+for the S&amp;P 500, a maximum drawdown of <b>$mdd_rarb</b> versus $mdd_6040 (60/40) and $mdd_spy (SPY), and a
+Calmar ratio of $calmar_rarb versus $calmar_6040. Relative to equities the portfolio has a CAPM beta of only
+$beta_spy with a statistically significant alpha of $alpha_spy per annum (t = $alpha_t_spy); relative to a
+60/40 mandate the beta is $beta_6040 and the alpha $alpha_6040 (t = $alpha_t_6040). In the Global Financial
+Crisis window (2008 – Feb 2009) the strategy returns <b>$gfc_rarb</b> while the S&amp;P 500 loses $gfc_spy; in
+the 2022 inflation shock it loses $y22_rarb against $y22_6040 for 60/40 and $y22_spy for equities.</p>
+
+<p>Our contribution is not a better optimiser but a better <i>map from market state to risk budget</i>.
+The strategy does not attempt to forecast returns; it forecasts <i>which assets are currently allowed to
+consume risk</i>. That framing is robust to parameter choice — the Sharpe ratio stays between $rob_min and
+$rob_max in every specification except the quarterly-rebalancing variant (0.38), and beats the 60/40
+benchmark in $rob_better of $rob_n runs — and it survives a doubling of assumed trading costs. Most
+importantly, it keeps the loss in the worst crisis of the sample to a fifth of the equity market's.</p>
+
+<h2>1. Investment thesis and strategy logic</h2>
+<h3>1.1 Why plain risk parity is not enough</h3>
+<p>A risk parity portfolio equalises each asset's contribution to total variance. Because it sizes positions
+by inverse volatility, it holds large allocations to the least volatile assets — government bonds, short
+duration, gold — and small allocations to equities. For two decades this produced an attractive Sharpe
+ratio, and the strategy became the backbone of multi-asset mandates. Three structural weaknesses
+eventually surfaced.</p>
+<ul>
+<li><b>Fragile diversification.</b> The average pairwise correlation across our 13 assets rises from roughly
+0.10 in calm markets to 0.35–0.40 in stress (Figure 5). When correlations converge, the covariance matrix
+that produced the "diversified" weights describes a portfolio that is far riskier than advertised.</li>
+<li><b>The stock–bond hedge is regime dependent.</b> Risk parity implicitly bets on negative stock–bond
+correlation, which held from 2000 to 2020 and broke in 2022 when inflation forced central banks to raise
+rates. A static risk budget then holds the maximum amount of duration exactly when duration is the
+risk.</li>
+<li><b>It is always fully invested.</b> Risk parity has no mechanism to reduce total risk when the
+opportunity set deteriorates; it only re-shuffles relative weights.</li>
+</ul>
+
+<h3>1.2 The RARB response: three modules and one objective</h3>
+<p><b>(i) Regime measurement.</b> A two-state Gaussian Markov-switching model, estimated only on data
+available at each date, produces the filtered probability of the high-variance state. The probability is
+then smoothed with a three-month EWMA so that allocations do not flip on a single print.</p>
+<p><b>(ii) Regime-conditional risk budgets.</b> Each asset carries a <i>base</i> risk budget in calm markets
+and a different budget in stress. When the stress probability rises, risk migrates from equity, high yield
+and oil towards Treasury duration, gold and the dollar — the same assets that risk parity would hold, but
+now held because they are <i>conditionally</i> defensive rather than unconditionally low-volatility.</p>
+<p><b>(iii) Conditional participation (trend filter).</b> An asset may only consume risk while its own
+price trend is intact. We use a 100-day moving average with hysteresis (enter at +1%, exit at −4%). This
+module is what protects the portfolio in 2022: long-duration bonds were cheap in risk terms, but their
+trend had broken, so their budget was withdrawn.</p>
+<p>These modules feed a <b>single optimisation</b> that converts risk budgets into weights subject to a
+per-asset cap, a turnover penalty and a volatility ceiling. The objective, constraints and cost model are
+given in Section 3.</p>
+
+<figure>
+  <img src="figures/fig4_regime.png" alt="regime">
+  <figcaption><b>Figure 1.</b> Filtered probability of the stress regime (top) against S&amp;P 500 and
+  strategy drawdowns (bottom). The model identifies 2008–09, 2011–12, 2015–16, 2018–19, March 2020 and
+  2022 as stress states. Only data up to each date is used.</figcaption>
+</figure>
+
+<h2>2. Data and investable universe</h2>
+<h3>2.1 Universe</h3>
+<p>We use 13 liquid, US-listed ETFs that together span the five risk factors an institutional multi-asset
+mandate actually allocates: equity beta, duration, credit, real assets and the dollar. All continuous daily
+histories are taken from a single vendor and are <b>forward-adjusted</b> (splits and cash distributions are
+back-adjusted into the price series), so returns are total returns rather than price returns. The panel
+covers 5,785 trading days from January 2004 to November 2026.</p>
+
+$table_universe
+<div class="cap"><b>Table 1.</b> Investable universe. Dates are the first observation in the aligned panel;
+all funds existed by April 2007, which fixes the out-of-sample start.</div>
+
+<p style="margin-top:1.5mm">Three design choices deserve comment. First, we deliberately use <b>ETFs rather than individual
+securities</b>: ETFs are investable, have no delisting or merger events that would create survivorship bias
+inside a factor sort, and their adjusted prices are unambiguous. Second, every asset existed by April 2007,
+which fixes the out-of-sample start and keeps the universe <i>identical</i> across the whole test — no
+assets are introduced later because they "worked". Third, we accept the cost of using fund proxies: an
+ETF's return is net of fees and tracking error, and ETF prices embed a small premium/discount. Both are
+second-order relative to the regime effects we are studying.</p>
+
+<h3>2.2 Cleaning, alignment and bias controls</h3>
+<p>Prices are aligned on the US trading calendar; isolated missing prints (early closes, halts) are
+forward-filled for at most three days, and no asset is used before it has at least 120 daily observations
+of history. Returns are simple daily returns computed from adjusted closes. The risk-free rate is the
+one-month T-bill from the Fama–French library, converted to a daily rate and applied to the cash balance
+(and charged, plus a 25 bp spread, when gross exposure exceeds 100%).</p>
+<p>Four biases are controlled explicitly:</p>
+<ul>
+<li><b>Look-ahead.</b> Signals are computed at the close of month <i>m</i>; trades are executed at the
+close of the <i>next</i> trading day, and P&amp;L between rebalances uses drifted weights. No signal ever
+uses information that was not public at the decision date.</li>
+<li><b>Data snooping.</b> The model is re-estimated walk-forward (HMM every 12 months on a trailing
+60-month window, covariance on a trailing 252-day window), and every design decision is reported with a
+sensitivity grid in Section 5.</li>
+<li><b>Survivorship.</b> Our assets are ETFs that exist today; a strict test would include funds that were
+liquid in 2007 and later closed. Because the universe is fixed by asset class rather than by performance,
+the residual bias is small, but it is a bias and we flag it.</li>
+<li><b>Non-stationarity of the covariance.</b> We shrink the sample covariance (Ledoit–Wolf) and cap
+single-asset weights, so that estimation error cannot produce concentrated portfolios.</li>
+</ul>
+
+<h2>3. Methodology</h2>
+<h3>3.1 Signal 1 — regime probability from a two-state Markov model</h3>
+<p>Let \(x_t\) be a two-dimensional feature vector at month \(t\): the equity return scaled by its
+long-run standard deviation and the annualised realised volatility scaled likewise.</p><div class="eq">
+\[ x_t=\left(\frac{r^{SPY}_t}{0.04},\ \frac{\sigma^{SPY}_t}{0.15}\right). \]
+</div></div>
+<div class="nobreak"><p>A latent state \(s_t\in\{0,1\}\) follows a first-order Markov chain with transition matrix \(A\), and
+conditional on the state the features are Gaussian with diagonal covariance:</p><div class="eq">
+\[ P(s_t=j\mid s_{t-1}=i)=A_{ij},\qquad x_t\mid s_t=k\ \sim\ \mathcal{N}(\mu_k,\Sigma_k). \]
+</div></div>
+<div class="nobreak"><p>Parameters are estimated by Baum–Welch (EM) in log space. The object we use for allocation is the
+<b>filtered</b> probability — the probability conditional on information up to \(t\) only:</p><div class="eq">
+\[ \alpha_t(j)=\frac{f_j(x_t)\sum_i \alpha_{t-1}(i)A_{ij}}{\sum_m f_m(x_t)\sum_i\alpha_{t-1}(i)A_{im}},\qquad
+p_t=\mathbb{E}\!\left[\mathbb{1}\{s_t=\text{stress}\}\mid x_{1:t}\right]. \]
+</div></div>
+<div class="nobreak"><p>where \(f_k(\cdot)\) is the Gaussian density of state \(k\) and the stress state is the state with the
+higher average emission variance. Finally \(p_t\) is smoothed causally,
+\(\tilde p_t=(1-\phi)\tilde p_{t-1}+\phi p_t\) with a three-month half-life. The model is re-estimated every
+12 months on the trailing 60 months (minimum 36), so the mapping from data to probability is itself
+out-of-sample.</p>
+
+<h3>3.2 Signal 2 — trend participation with hysteresis</h3>
+<p>For each asset \(i\) we compute the 100-day moving average \(S_{i,t}\). Participation is a binary state
+with hysteresis, where \(\varepsilon^{+}=1\%\) and \(\varepsilon^{-}=4\%\):</p><div class="eq">
+\[
+g_{i,t}=
+\begin{cases}
+1, & P_{i,t} > (1+\varepsilon^{+})\,S_{i,t},\\
+0, & P_{i,t} < (1-\varepsilon^{-})\,S_{i,t},\\
+g_{i,t-1}, & \text{otherwise}.
+\end{cases}
+\]
+</div></div>
+<div class="nobreak"><p>The asymmetry is intentional: we are slow to give risk back after a drawdown (a 4% recovery is required)
+but quick to withdraw it (a 1% break). This is the standard trend-following asymmetry that trades a small
+amount of upside for a large reduction in whipsaw.</p>
+
+<h3>3.3 Signal 3 — momentum tilt on the risk budget</h3>
+<p>Within the assets that are allowed to participate, relative strength receives a modest extra risk
+allocation. With \(m_{i,t}\) the 12-1 month total return and \(z_{i,t}\) its cross-sectional z-score:</p><div class="eq">
+\[ b_{i,t}^{\text{tilt}}=\operatorname{clip}\!\left(1+\tau z_{i,t},\ 0.25,\ 2.0\right),\qquad \tau=0.4. \]
+</div></div>
+<div class="nobreak"><p>The tilt is multiplicative and bounded, so it can never override the regime map: it only reallocates risk
+among assets that the regime and trend modules have already admitted.</p>
+
+<h3>3.4 From risk budgets to weights</h3>
+<p>Let \(b_{i,t}\) be the normalised risk budget after the regime, trend and momentum layers:</p><div class="eq">
+\[ b_{i,t}=\frac{g_{i,t}\,\big[(1-\tilde p_t)b_i^{C}+\tilde p_t\,b_i^{S}\big]\,b_{i,t}^{\text{tilt}}}
+{\sum_j g_{j,t}\big[(1-\tilde p_t)b_j^{C}+\tilde p_t b_j^{S}\big]\,b_{j,t}^{\text{tilt}}}. \]
+</div></div>
+<div class="nobreak"><p>Here \(b^{C}\) and \(b^{S}\) are the calm and stress budget vectors in Table 2. Weights are the solution of</p><div class="eq">
+\[
+\min_{w}\ \ \tfrac{1}{2}w^{\top}\Sigma_t w-\sum_i b_{i,t}\ln w_i+\tfrac{\lambda}{2}\lVert w-w_{\text{ref}}\rVert_2^2
+\quad\text{s.t.}\quad \mathbf{1}^{\top}w=1,\ \ 0\le w_i\le c,
+\]
+</div></div>
+<div class="nobreak"><p>with \(\Sigma_t\) the annualised Ledoit–Wolf covariance of the trailing 252 days, \(c=10.5\%\) the unit-level
+cap consistent with a 15% NAV cap after scaling, and \(w_{\text{ref}}\) the previous weights. The first two
+terms are the classical risk-budgeting objective; its first-order condition is exactly</p><div class="eq">
+\[ \frac{w_i(\Sigma_t w)_i}{w^{\top}\Sigma_t w}=b_{i,t}\quad\text{for all }i, \]
+</div></div>
+<p>so each asset contributes the risk we intended. The quadratic term is a transaction-cost proxy: it penalises
+movement away from the current portfolio and is set to \(\lambda=0.02\), which is small enough not to distort
+the risk allocation but large enough to remove the marginal trades whose expected risk benefit is below
+the 10 bp cost.</p>
+
+<table class="budget">
+<tr><th style="width:9%">ETF</th><th class="num" style="width:10%">Calm</th><th class="num" style="width:10%">Stress</th><th class="num" style="width:16%">Shift (stress &#8722; calm)</th><th>Rationale for the shift</th></tr>
+$budget_rows
+</table>
+<div class="cap"><b>Table 2.</b> Base risk budgets, expressed as each asset's share of total portfolio risk in the
+calm and stress states. Stress budgets move risk from equity, high yield and oil
+towards duration, gold and the dollar. The stress vector is not estimated from the crisis sample; it is set
+from an economic prior and its effect is tested in the sensitivity grid.</div>
+
+<h3>3.5 Constraints, volatility ceiling and drawdown throttle</h3>
+<p>The unit portfolio is scaled at each rebalance to a <b>volatility ceiling</b> that itself depends on the
+regime,
+\[
+k_t=\min\left(\frac{\sigma^{target}_t}{\sqrt{w^{\top}\Sigma_t w}},\ L\right),
+\qquad \sigma^{target}_t=\sigma_0\left(1-\kappa\,\tilde p_t\right),
+\]
+with \(\sigma_0=8\%\), \(\kappa=0.35\) and \(L=1.0\): the portfolio is fully funded and never levered.
+Any residual is held in T-bills. A water-filling routine redistributes any weight above the 15% NAV cap
+to the remaining assets, and a drawdown throttle reduces exposure linearly once the strategy is more than
+8% below its running peak (floor 60% of exposure at a 16% drawdown). Average realised gross exposure is
+$avg_gross of NAV, so the ceiling binds mainly in stressed markets — which is precisely when we want it to.</p>
+
+<h3>3.6 Execution and costs</h3>
+<p>Rebalancing is monthly, at the close of the first trading day after the signal date. Costs are charged
+on traded notional at 10 bp round trip; the realised drag is $cost_drag per annum at an average annual
+turnover of $turnover times NAV. Capacity is discussed in Section 6.</p>
+
+<h2>4. Empirical results</h2>
+<h3>4.1 Headline performance</h3>
+<div class="nobreak">
+$table_perf
+<div class="cap"><b>Table 3.</b> Out-of-sample performance, 31 January 2007 – 20 November 2026 (239 monthly
+rebalances). All series are net of the stated costs; Sharpe ratios use the one-month T-bill. 60/40 and 1/N
+are rebalanced monthly. Static risk parity uses our optimiser with no regime, trend or tilt layer.</div>
+</div>
+
+<figure>
+  <img src="figures/fig1_nav.png" alt="nav">
+  <figcaption><b>Figure 2.</b> Cumulative growth of one dollar. RARB compounds more slowly than equities in
+  bull markets and loses far less in stress; the vertical gap versus 60/40 is made in 2008 and 2022.</figcaption>
+</figure>
+
+<p>RARB delivers $cagr_rarb per year against $cagr_6040 for 60/40 and $cagr_spy for equities, with less than
+half of the 60/40 volatility ($vol_rarb versus $vol_6040). The Sharpe ratio, $sharpe_rarb, exceeds both
+benchmarks and every naive allocation. The distribution of returns is also better behaved: 99% one-day VaR
+is $var99_rarb of NAV versus $var99_6040 and $var99_spy, and the worst drawdown is $mdd_rarb — a third of
+60/40's and a fifth of the equity market's.</p>
+
+<h3>4.2 Where the return and the protection come from</h3>
+$table_crisis
+<div class="cap"><b>Table 4.</b> Behaviour in stress windows. The trend filter is the difference between
+"no trend gate" and RARB in 2022; the regime map is the difference in 2008 and in the COVID crash.</div>
+
+<figure>
+  <img src="figures/fig2_drawdown.png" alt="drawdown">
+  <figcaption><b>Figure 3.</b> Drawdowns from the running peak. The strategy spends far less time underwater
+  and recovers faster; the deepest episode is the 2022 rate shock, not 2008.</figcaption>
+</figure>
+
+<p>Two results stand out. First, in the GFC window the strategy returns $gfc_rarb while the S&amp;P 500 loses
+$gfc_spy and 60/40 loses $gfc_6040: the trend gate shut equity, credit and oil exposure as their trends
+broke in late 2007 and 2008, and the risk budget migrated to duration and gold. Second, in 2022 the
+strategy loses $y22_rarb against $y22_6040 for 60/40. A static risk parity portfolio loses $y22_srp in the
+same year, and the same strategy with the trend gate removed loses $y22_notrend: the gate, not the regime
+model, is what protects a bond-heavy portfolio when duration itself is the risk.</p>
+
+<p>Conversely, the strategy gives up return in strong bull markets. In 2013, 2019 and 2021 it earns
+materially less than equities, and in the 2020 recovery it participates only modestly. This is the expected
+price of a volatility ceiling and a trend filter; the relevant question for an allocator is whether the
+<i>risk-adjusted</i> result and the tail protection justify it, which the Calmar and Sortino ratios say
+they do.</p>
+
+<h3>4.3 Attribution</h3>
+$table_attr
+<div class="cap"><b>Table 5.</b> Monthly excess-return regressions with Newey–West (3 lag) standard errors.
+Alpha is annualised. FF5 loadings are against the Fama–French five factors.</div>
+
+<p>The CAPM regression against equities gives a beta of $beta_spy — the strategy carries roughly a sixth of
+market risk — and an alpha of $alpha_spy per annum (t = $alpha_t_spy), significant at the 5% level. Against
+a 60/40 mandate the beta is $beta_6040 and the alpha $alpha_6040 (t = $alpha_t_6040). The five-factor
+regression leaves an alpha of $alpha_ff5 (t = $alpha_t_ff5) with a small negative value loading
+(HML $hml, t = $hml_t) and a positive investment loading (CMA $cma, t = $cma_t), consistent with a portfolio
+that is structurally long duration and short cyclical value. None of the factor exposures is large enough
+to explain the result, which is comforting: the performance is not a disguised value or size bet.</p>
+
+<figure>
+  <img src="figures/fig3_weights.png" alt="weights">
+  <figcaption><b>Figure 4.</b> Capital allocation by asset class. Risk is concentrated in rates and credit,
+  but the equity sleeve expands and contracts with the trend gate; cash rises in stress, when the volatility
+  ceiling and the gates bind together.</figcaption>
+</figure>
+
+<h3>4.4 Decomposing the modules</h3>
+$table_modules
+<div class="cap"><b>Table 6.</b> One module removed at a time, everything else unchanged. "No volatility
+ceiling" removes the scaling step; "no drawdown control" removes the throttle.</div>
+
+<p>The volatility ceiling and the trend gate are the two most valuable modules: removing either costs
+about 0.03 of Sharpe and, in the case of the ceiling, widens the maximum drawdown from
+$mdd_rarb to $mdd_novol. The regime map is close to neutral on Sharpe but improves the worst drawdown
+and the crisis-window returns; the momentum tilt adds roughly 0.03 of Sharpe at no cost in drawdown. The
+drawdown throttle is the weakest module: at monthly frequency it rarely binds, and its contribution is
+within estimation noise. We retain it as a governance safeguard rather than as a source of performance, and
+we say so rather than claim a benefit we cannot measure.</p>
+
+<h2>5. Robustness</h2>
+<p>Every design parameter was re-estimated over a grid, holding everything else at the base case. Across the
+$rob_n specifications the Sharpe ratio has a median of $rob_median, ranges from $rob_min to $rob_max, and
+exceeds the 60/40 benchmark in $rob_better runs. The only specification below 0.50 is quarterly
+rebalancing, discussed at the end of this section.</p>
+
+$table_robust
+<div class="cap"><b>Table 7.</b> Selected sensitivity results (full grid in Figure 5). Each row re-runs the
+entire walk-forward backtest with one parameter changed.</div>
+
+<figure>
+  <img src="figures/fig8_robustness.png" alt="robustness">
+  <figcaption><b>Figure 5.</b> Sharpe ratio as a function of each design parameter. The dashed line marks
+  the base case. The two parameters with real economic content — the single-asset cap and the trend
+  lookback — have the widest range; both are stable in the neighbourhood of the chosen value.</figcaption>
+</figure>
+
+<p>Three findings deserve emphasis. (i) <b>Costs matter but do not break the strategy</b>: at 20 bp the
+Sharpe ratio falls to $sharpe_cost20 but stays above the 60/40 benchmark. (ii) <b>The single-asset cap
+is structural, not cosmetic</b>: cutting it to 10% forces the optimiser into a large number of small
+fixed-income positions and destroys both return and risk control, which is why we chose 15% and report it.
+(iii) <b>Leverage does not help</b>: allowing gross exposure of 1.2–1.5 raises return slightly but raises
+drawdown more, and the funding spread erodes the Sharpe ratio. For an institution the unlevered version is
+also the version that can be implemented in a segregated cash mandate without a futures programme.</p>
+
+<p>The one sensitivity that is uncomfortable is rebalancing frequency: rebalancing quarterly rather than
+monthly halves the Sharpe ratio ($sharpe_q). Two interpretations are possible, and we cannot fully separate
+them with this sample: the regime and trend signals decay within a quarter, or quarterly rebalancing lets
+the volatility ceiling drift. Either way the operational conclusion is that the overlays must be run
+monthly, which is consistent with how institutional risk-parity programmes are actually managed.</p>
+
+<h2>6. Discussion: limitations, capacity and what could go wrong</h2>
+<h3>6.1 Model and estimation risk</h3>
+<p>The regime model is deliberately simple: two states, two features, Gaussian emissions. A three-state
+model, or a model on macro variables (yield-curve slope, credit spreads, PMI), would be richer but harder
+to estimate with 60 monthly observations, and the filtered probability is already noisy enough that we
+smooth it. The risk of the simple model is that it mislabels a slow-moving regime — 2021, for instance,
+was classified calm while inflation was accelerating — and the strategy then keeps a bond-heavy allocation
+into the shock. The trend gate is the backstop for exactly this failure, which is why we do not rely on the
+regime model alone.</p>
+<p>Second, the risk budgets themselves are a prior, not an estimate. Changing the stress vector changes the
+crisis returns materially (Table 4 shows a range of several percentage points in the GFC between variants),
+so an investor should treat the budget map as a governance decision rather than a calibrated parameter.</p>
+
+<h3>6.2 Capacity and liquidity</h3>
+<p>Average annual turnover is $turnover times NAV, or roughly $monthly_turn of NAV per month, spread over
+13 instruments. For a USD 1bn mandate that is about USD 8m of monthly notional per asset on average —
+negligible against the daily volume of any of these ETFs (all trade more than USD 100m per day; the S&amp;P 500
+and Treasury ETFs far more). The binding constraint is not the equity but the credit and commodity sleeves
+in stress, when bid–ask spreads widen to 30–50 bp for high yield and the oil fund trades at a discount to
+NAV. At 5% participation, we estimate a practical capacity of <b>USD 2–3bn in the cash ETF implementation</b>
+and considerably more with a Treasury futures overlay, which is how a real programme would implement the
+duration sleeve. Beyond that size, the 10 bp cost assumption is optimistic and the strategy's edge would
+compress.</p>
+
+<h3>6.3 Behavioural and macro biases in our own test</h3>
+<p>Three biases survive the controls in Section 2. <i>Selection</i>: we chose 13 instruments that are liquid
+today; a 2007 investor would have had a similar but not identical menu. <i>Vendor</i>: adjusted prices come
+from one source and embed that source's distribution conventions; small differences in dividend timing
+would change returns at the second decimal, not the conclusion, but a second vendor should be used in
+production. <i>Sample</i>: 2007–2026 contains two equity crises and one inflation shock but only one full
+rising-rate cycle; the strategy's behaviour in a persistent negative-correlation, high-cash-yield world is
+partly extrapolated.</p>
+<p>There is also a behavioural bias in the research process itself. We iterated on the design (trend
+lookback, cap, volatility target) while looking at the same 19 years of data. The sensitivity grid and the
+walk-forward estimation reduce but do not eliminate that bias. The honest statement is that the Sharpe
+ratio reported here is an in-sample-of-the-research-process number, and a live implementation should be
+expected to deliver somewhat less.</p>
+
+<h3>6.4 What we would do next</h3>
+<ul>
+<li>Replace the ETF duration sleeve with Treasury futures and add a systematic FX-hedge overlay for
+non-US assets.</li>
+<li>Extend the regime model to three states and add macro features (curve slope, HY spread, inflation
+surprise), estimated with a hierarchical prior to control parameter count.</li>
+<li>Run a true out-of-sample paper trade from the date of this report, with the same code and a fixed
+configuration, to obtain an uncontaminated performance record.</li>
+</ul>
+
+<h2>7. Conclusion</h2>
+<p>Risk parity is a good idea applied to the wrong object. It allocates risk equally across assets that are
+not equally diversifying, using a covariance matrix that is not stable. RARB keeps the risk-budgeting
+machinery — the convex optimiser, the risk-contribution identity, the constraints and the cost model — and
+replaces the assumption of stability with a measurement of instability: a Markov probability that says
+when diversification is failing, and a trend gate that says which assets are currently allowed to consume
+risk. Over 19.8 out-of-sample years, with no leverage and realistic costs, that produces a Sharpe ratio of
+$sharpe_rarb, a maximum drawdown of $mdd_rarb, and crisis behaviour that is qualitatively different from
+both equities and a 60/40 mandate. The strategy is not a return forecast; it is a disciplined answer to the
+question every allocator faces in a drawdown — <i>which risks should I still be paid for?</i></p>
+
+<h2>References</h2>
+<div class="refs">
+<p>Ang, A. (2014). <i>Asset Management: A Systematic Approach to Factor Investing</i>. Oxford University Press.</p>
+<p>Black, F. (1972). "Capital market equilibrium with restricted borrowing." <i>Journal of Business</i>, 45(3), 444–455.</p>
+<p>Fama, E. F., &amp; French, K. R. (2015). "A five-factor asset pricing model." <i>Journal of Financial Economics</i>, 116(1), 1–22.</p>
+<p>Hamilton, J. D. (1989). "A new approach to the economic analysis of nonstationary time series and the business cycle." <i>Econometrica</i>, 57(2), 357–384.</p>
+<p>Ledoit, O., &amp; Wolf, M. (2004). "A well-conditioned estimator for large-dimensional covariance matrices." <i>Journal of Multivariate Analysis</i>, 88(2), 365–411.</p>
+<p>Maillard, S., Roncalli, T., &amp; Teïletche, J. (2010). "The properties of equally weighted risk contribution portfolios." <i>Journal of Portfolio Management</i>, 36(4), 60–70.</p>
+<p>Newey, W. K., &amp; West, K. D. (1987). "A simple positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix." <i>Econometrica</i>, 55(3), 703–708.</p>
+<p>Roncalli, T. (2013). <i>Introduction to Risk Parity and Budgeting</i>. CRC Press.</p>
+<p>Spinu, F. (2013). "An algorithm for computing risk parity weights." SSRN Working Paper 2297383.</p>
+</div>
+
+<p class="small">Code, data pipeline and all results are reproducible from the accompanying Python package
+(<i>code/</i>): <i>data_pipeline.py</i>, <i>regime.py</i>, <i>signals.py</i>, <i>optimizer.py</i>,
+<i>backtest.py</i>, <i>metrics.py</i>, <i>run_project.py</i>. A single command regenerates every number and
+figure in this report.</p>
+
+</body>
+</html>

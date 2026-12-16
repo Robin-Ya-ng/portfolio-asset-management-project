@@ -1,0 +1,15 @@
+# Other course project living in the same local folder (not part of this repo)
+ThemeB/
+FIN6131_ThemeB_Report.pdf
+
+# Generated HTML intermediates (rebuilt by build_report*.py)
+report.html
+report_zh.html
+
+# Editor / OS / Python noise
+.vscode/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

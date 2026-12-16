@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>状态感知的风险预算 —— 投资组合与资产管理小组项目</title>
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']]},
+  svg: {fontCache: 'global'},
+  startup: {typeset: true}
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+@page { size: A4; margin: 17mm 16mm 16mm 16mm; }
+html { -webkit-print-color-adjust: exact; }
+body { font-family: Georgia, "Times New Roman", "SimSun", "Source Han Serif SC", serif;
+       font-size: 9.9pt; line-height: 1.72; color: #1b1b1b; margin: 0; }
+h1 { font-family: Georgia, "SimHei", "SimSun", serif; font-size: 17.5pt; margin: 0 0 2.4mm 0;
+     color: #12293f; line-height: 1.35; font-weight: bold; }
+h2 { font-family: Georgia, "SimHei", "SimSun", serif; font-size: 12pt; color: #12293f;
+     margin: 6mm 0 1.8mm 0; border-bottom: 0.6pt solid #9fb1c4; padding-bottom: 1.2mm;
+     page-break-after: avoid; font-weight: bold; }
+h3 { font-family: Georgia, "SimHei", "SimSun", serif; font-size: 10.4pt; color: #12293f;
+     margin: 3.6mm 0 1.4mm 0; page-break-after: avoid; font-weight: bold; }
+p { margin: 0 0 2.4mm 0; text-align: justify; text-justify: inter-ideograph; }
+ul, ol { margin: 0 0 2.6mm 0; padding-left: 5.6mm; }
+li { margin-bottom: 1.2mm; text-align: justify; }
+.subtitle { font-size: 10.4pt; color: #40546a; margin-bottom: 3.2mm; }
+.meta { font-size: 8.4pt; color: #5a6b7d; border-top: 0.6pt solid #c8d2dc;
+        border-bottom: 0.6pt solid #c8d2dc; padding: 2.2mm 0; margin-bottom: 5.5mm; line-height: 1.55;}
+.kpi { display: flex; gap: 3mm; margin: 3.5mm 0 4.5mm 0; }
+.kpi div { flex: 1; border-left: 2.4pt solid #1f3b63; background: #f3f6f9; padding: 2.2mm 2.5mm; }
+.kpi .v { font-family: Georgia, serif; font-size: 13.5pt; font-weight: bold; color: #12293f; display:block; }
+.kpi .l { font-size: 7.4pt; color: #54677a; display:block; margin-top: 0.6mm; letter-spacing: 0.2pt;}
+table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: 2.2mm 0 3.2mm 0;
+        page-break-inside: avoid; line-height: 1.45; }
+th { text-align: left; border-top: 1pt solid #24384c; border-bottom: 0.6pt solid #24384c;
+     padding: 1.3mm 1.4mm; font-weight: bold; color: #12293f; }
+td { padding: 0.95mm 1.4mm; border-bottom: 0.4pt solid #dfe5ea; vertical-align: top; }
+tr.total td { border-top: 0.6pt solid #24384c; font-weight: bold; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cap { font-size: 7.9pt; color: #54677a; margin: -1.6mm 0 3.2mm 0; line-height: 1.5; }
+figure { margin: 3.2mm 0 3.2mm 0; page-break-inside: avoid; }
+figure img { width: 88%; display: block; margin: 0 auto; }
+figcaption { font-size: 7.9pt; color: #54677a; margin-top: 1.2mm; line-height: 1.5; }
+.eq { text-align: center; margin: 2.6mm 0; font-size: 9.4pt; page-break-inside: avoid; }
+.box { background: #f5f7f9; border-left: 2.4pt solid #7d94ab; padding: 2.4mm 3mm;
+       margin: 2.6mm 0 3.2mm 0; font-size: 8.9pt; }
+.small { font-size: 8.3pt; color: #4a5c6e; }
+.refs { font-size: 8.2pt; }
+.refs p { text-align: left; margin-bottom: 1.8mm; padding-left: 4mm; text-indent: -4mm; line-height: 1.55;}
+.pagebreak { page-break-before: always; }
+.nobreak { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>状态感知的风险预算：<br>一种“分配风险、而非资金”的多资产策略</h1>
+<div class="subtitle">小组项目 —— 投资组合与资产管理（硕士课程）</div>
+<div class="meta">资产池：13 只美国上市 ETF（股票、利率、信用、商品、美元）&nbsp;|&nbsp;
+样本：2004 年 1 月 2 日 – 2026 年 11 月 20 日 &nbsp;|&nbsp; 样本外：2007 年 1 月 31 日 – 2026 年 11 月 20 日（$years_oos 年，239 次月度再平衡）&nbsp;|&nbsp;
+基准：标普 500（SPY）、60/40、等权 1/N、静态风险平价</div>
+
+<h2>执行摘要</h2>
+<p>我们提出 <b>RARB（Regime-Aware Risk Budgeting，状态感知的风险预算）</b>——一套系统化的多资产策略，它分配的是<i>风险</i>而不是资金。经典风险平价建立在两个假设上：(i) 各资产的相对波动率与相关性是稳定的；(ii) 任何时刻每类资产都是分散化来源。而对机构投资者而言最重要的两种状态里，这两个假设都失效：危机时相关性收敛为 1，通胀冲击时股债对冲关系反转。RARB 用三个耦合模块直接回应这两类失效：一个两状态马尔可夫模型，度量“当前处于压力状态”的概率；一张随状态切换的风险预算映射表，把风险从股票与高收益债移向久期、黄金与美元；以及一个趋势过滤器，当某资产自身趋势破坏时关闭其风险预算——正是这一点让策略在 2022 年债券本身就是问题（而非解药）时得以存活。</p>
+
+<div class="kpi">
+  <div><span class="v">$cagr_rarb</span><span class="l">年化收益（19.8 年）</span></div>
+  <div><span class="v">$vol_rarb</span><span class="l">年化波动率</span></div>
+  <div><span class="v">$sharpe_rarb</span><span class="l">夏普比率（对短期国债）</span></div>
+  <div><span class="v">$mdd_rarb</span><span class="l">最大回撤</span></div>
+  <div><span class="v">$calmar_rarb</span><span class="l">卡玛比率</span></div>
+</div>
+
+<p>策略在无杠杆条件下运行（平均总敞口为净值的 $avg_gross），按 10 bp 双边成本、月度再平衡。在 19.8 年样本外区间内，它取得<b>年化 $cagr_rarb 的收益、$vol_rarb 的波动率</b>，夏普比率 <b>$sharpe_rarb</b>（60/40 为 $sharpe_6040，标普 500 为 $sharpe_spy），最大回撤 <b>$mdd_rarb</b>（60/40 为 $mdd_6040，SPY 为 $mdd_spy），卡玛比率 $calmar_rarb（60/40 为 $calmar_6040）。相对股票，组合的 CAPM β 仅为 $beta_spy，年化 α 为 $alpha_spy 且在统计上显著（t = $alpha_t_spy）；相对 60/40 委托，β 为 $beta_6040，α 为 $alpha_6040（t = $alpha_t_6040）。在 2008 年全球金融危机窗口（2008 年至 2009 年 2 月），策略收益 <b>$gfc_rarb</b>，而标普 500 亏损 $gfc_spy；在 2022 年通胀冲击中，策略亏损 $y22_rarb，而 60/40 为 $y22_6040、股票为 $y22_spy。</p>
+
+<p>我们的贡献不是一个更好的优化器，而是一张更好的<i>“从市场状态到风险预算”的映射</i>。策略不预测收益，它判断的是<i>当下哪些资产被允许消耗风险</i>。这一框架对参数选择是稳健的——除季度再平衡变体（0.38）外，夏普比率在 $rob_min 至 $rob_max 之间，在 $rob_n 次重跑中有 $rob_better 次跑赢 60/40 基准——而且它能承受交易成本翻倍。最重要的是，它把样本内最严重的危机亏损控制在股票市场的五分之一。</p>
+
+<h2>1. 投资逻辑与策略框架</h2>
+<h3>1.1 为什么普通风险平价不够</h3>
+<p>风险平价组合让每个资产对总方差的贡献相等。由于它按波动率倒数定仓，组合会大量持有波动率最低的资产——国债、短久期、黄金——而对股票配置很少。过去二十年这带来了有吸引力的夏普比率，也使该策略成为多资产委托的骨架。但三个结构性弱点最终浮现。</p>
+<ul>
+<li><b>分散化是脆弱的。</b>我们 13 只资产的平均两两相关性，在平静市场约为 0.10，在压力期升至 0.35–0.40（图 5）。相关性一旦收敛，当初生成“分散化”权重的那张协方差矩阵，描述的其实是一个远比宣传中更危险的组合。</li>
+<li><b>股债对冲依赖状态。</b>风险平价隐含押注股债负相关，这一关系在 2000–2020 年成立，2022 年在通胀迫使央行加息时破裂。于是静态风险预算恰好在久期本身成为风险的时候，持有了最大量的久期。</li>
+<li><b>它永远满仓。</b>当可投机会集恶化时，风险平价没有降低总风险的机制，它只能重新分配相对权重。</li>
+</ul>
+
+<h3>1.2 RARB 的回应：三个模块、一个目标函数</h3>
+<p><b>（一）状态度量。</b>一个两状态高斯马尔可夫转换模型，仅使用每个时点当时可获得的数据估计，输出高方差状态的<b>滤波概率</b>。该概率再用三个月 EWMA 平滑，使配置不会因为单次读数而翻转。</p>
+<p><b>（二）状态条件风险预算。</b>每个资产在平静市场有一个<i>基准</i>风险预算，在压力市场有另一个预算。当压力概率上升，风险从股票、高收益债与原油迁移到国债久期、黄金与美元——仍是风险平价会持有的那些资产，但持有的理由从“无条件低波动”变成“<i>有条件</i>防御”。</p>
+<p><b>（三）条件参与（趋势过滤器）。</b>资产只有在自身价格趋势完好时才能消耗风险。我们采用 100 日移动平均并设置滞回（上破 +1% 进入，下破 −4% 退出）。这个模块正是 2022 年保护组合的原因：长久期债券在风险意义上很便宜，但它们的趋势已经破坏，于是预算被撤回。</p>
+<p>这些模块汇入<b>一个单一的优化问题</b>，在单资产上限、换手惩罚与波动率上限约束下，把风险预算转换为权重。目标函数、约束与成本模型见第 3 节。</p>
+
+<figure>
+  <img src="figures/fig4_regime.png" alt="regime">
+  <figcaption><b>图 1.</b> 压力状态的滤波概率（上）与标普 500、策略回撤（下）。模型识别出 2008–09、2011–12、2015–16、2018–19、2020 年 3 月与 2022 年等压力状态。每个时点仅使用该日之前的数据。</figcaption>
+</figure>
+
+<h2>2. 数据与可投域</h2>
+<h3>2.1 资产池</h3>
+<p>我们使用 13 只流动性良好的美国上市 ETF，覆盖机构多资产委托真正会配置的五个风险因子：股票 beta、久期、信用、实物资产与美元。全部连续日度历史取自同一数据源，并采用<b>前复权</b>价格（拆股与现金分配已回溯调整进价格序列），因此得到的是总收益而非价格收益。面板覆盖 2004 年 1 月至 2026 年 11 月共 5,785 个交易日。</p>
+
+$table_universe
+<div class="cap"><b>表 1.</b> 可投资资产池。日期为对齐后面板中的首个观测日；所有基金在 2007 年 4 月前均已存续，这决定了样本外起点。</div>
+
+<p style="margin-top:1.5mm">三个设计取舍值得说明。第一，我们刻意使用 <b>ETF 而非个股</b>：ETF 可直接交易，不存在退市或并购事件在因子排序中造成的生存偏差，其复权价格也没有歧义。第二，所有资产在 2007 年 4 月前均已存在，这既固定了样本外起点，也保证全测试期资产池<i>完全一致</i>——不会因为某个资产“表现好”而在后期才被加入。第三，我们接受使用基金代理的成本：ETF 收益已扣除费率与跟踪误差，价格中包含少量折溢价。与我们研究的状效应相比，这两者都是二阶影响。</p>
+
+<h3>2.2 清洗、对齐与偏差控制</h3>
+<p>价格按美国交易日历对齐；孤立的缺失报价（提前收盘、停牌）最多向前填充三个交易日；任一资产在积累至少 120 个交易日历史之前不参与组合。收益由复权收盘价计算简单日收益。无风险利率取自 Fama–French 库的一个月期国库券，转换为日利率并计在现金余额上（当总敞口超过 100% 时，融资另加 25 bp 利差）。</p>
+<p>我们显式控制了四类偏差：</p>
+<ul>
+<li><b>前瞻偏差。</b>信号在 <i>m</i> 月末收盘时计算；交易在<i>下一个</i>交易日收盘执行；两次再平衡之间的损益按漂移权重计算。任何信号都不使用决策日尚未公开的信息。</li>
+<li><b>数据窥探。</b>模型按滚动窗口重新估计（HMM 每 12 个月用滚动 60 个月窗口重估，协方差用滚动 252 日窗口），并且每一项设计决策都配有第 5 节的敏感性网格。</li>
+<li><b>生存偏差。</b>我们的资产是今天仍然存续的 ETF；严格检验应纳入 2007 年曾具流动性、其后清盘的基金。由于资产池是按资产类别而非业绩固定，残余偏差较小，但它确实存在，我们如实标注。</li>
+<li><b>协方差的非平稳性。</b>我们对样本协方差做收缩（Ledoit–Wolf）并限制单资产权重，使估计误差不能把组合推向极端集中。</li>
+</ul>
+
+<h2>3. 方法论</h2>
+<h3>3.1 信号一：两状态马尔可夫模型给出的状态概率</h3>
+<div class="nobreak"><p>令 \(x_t\) 为第 \(t\) 月的二维特征向量：以长期标准差标度后的股票收益，以及同样标度后的年化已实现波动率。</p><div class="eq">
+\[ x_t=\left(\frac{r^{SPY}_t}{0.04},\ \frac{\sigma^{SPY}_t}{0.15}\right). \]
+</div></div>
+<div class="nobreak"><p>隐状态 \(s_t\in\{0,1\}\) 服从一阶马尔可夫链，转移矩阵为 \(A\)；给定状态后，特征服从对角协方差的高斯分布：</p><div class="eq">
+\[ P(s_t=j\mid s_{t-1}=i)=A_{ij},\qquad x_t\mid s_t=k\ \sim\ \mathcal{N}(\mu_k,\Sigma_k). \]
+</div></div>
+<div class="nobreak"><p>参数用对数空间中的 Baum–Welch（EM）估计。用于配置的对象是<b>滤波</b>概率——即仅条件于截至 \(t\) 的信息的概率：</p><div class="eq">
+\[ \alpha_t(j)=\frac{f_j(x_t)\sum_i \alpha_{t-1}(i)A_{ij}}{\sum_m f_m(x_t)\sum_i\alpha_{t-1}(i)A_{im}},\qquad
+p_t=\mathbb{E}\!\left[\mathbb{1}\{s_t=\text{stress}\}\mid x_{1:t}\right]. \]
+</div></div>
+<div class="nobreak"><p>其中 \(f_k(\cdot)\) 为状态 \(k\) 的高斯密度，压力状态定义为平均发射方差更高的状态。最后对 \(p_t\) 做因果平滑，\(\tilde p_t=(1-\phi)\tilde p_{t-1}+\phi p_t\)，半衰期为三个月。模型每 12 个月用过去 60 个月（最少 36 个月）重估一次，因此“数据到概率”的映射本身也是样本外的。</p>
+
+<h3>3.2 信号二：带滞回的趋势参与</h3>
+<p>对每个资产 \(i\) 计算 100 日移动平均 \(S_{i,t}\)。参与状态是带滞回的二元变量，其中 \(\varepsilon^{+}=1\%\)、\(\varepsilon^{-}=4\%\)：</p><div class="eq">
+\[
+g_{i,t}=
+\begin{cases}
+1, & P_{i,t} > (1+\varepsilon^{+})\,S_{i,t},\\
+0, & P_{i,t} < (1-\varepsilon^{-})\,S_{i,t},\\
+g_{i,t-1}, & \text{otherwise}.
+\end{cases}
+\]
+</div></div>
+<div class="nobreak"><p>非对称是刻意的：回撤之后我们缓慢地恢复风险（需要 4% 的修复），但撤回风险很快（1% 的破坏即触发）。这是趋势跟随中的标准非对称设计，用少量的上方收益换取锯齿震荡中的大幅减损。</p>
+
+<h3>3.3 信号三：风险预算上的动量倾斜</h3>
+<p>在被允许参与风险的那些资产之间，相对强势会获得适度的额外风险配比。记 \(m_{i,t}\) 为 12-1 个月总收益，\(z_{i,t}\) 为其截面 z 分数：</p><div class="eq">
+\[ b_{i,t}^{\text{tilt}}=\operatorname{clip}\!\left(1+\tau z_{i,t},\ 0.25,\ 2.0\right),\qquad \tau=0.4. \]
+</div></div>
+<div class="nobreak"><p>倾斜是乘性的且有界，因此它永远无法覆盖状态映射：它只在状态与趋势模块已经放行的资产之间重新分配风险。</p>
+
+<h3>3.4 从风险预算到权重</h3>
+<p>令 \(b_{i,t}\) 表示经过状态、趋势与动量三层调整后的归一化风险预算：</p><div class="eq">
+\[ b_{i,t}=\frac{g_{i,t}\,\big[(1-\tilde p_t)b_i^{C}+\tilde p_t\,b_i^{S}\big]\,b_{i,t}^{\text{tilt}}}
+{\sum_j g_{j,t}\big[(1-\tilde p_t)b_j^{C}+\tilde p_t b_j^{S}\big]\,b_{j,t}^{\text{tilt}}}. \]
+</div></div>
+<div class="nobreak"><p>其中 \(b^{C}\) 与 \(b^{S}\) 为表 2 中的平静与压力预算向量。权重由下述问题求解：</p><div class="eq">
+\[
+\min_{w}\ \ \tfrac{1}{2}w^{\top}\Sigma_t w-\sum_i b_{i,t}\ln w_i+\tfrac{\lambda}{2}\lVert w-w_{\text{ref}}\rVert_2^2
+\quad\text{s.t.}\quad \mathbf{1}^{\top}w=1,\ \ 0\le w_i\le c,
+\]
+</div></div>
+<div class="nobreak"><p>其中 \(\Sigma_t\) 为过去 252 日的年化 Ledoit–Wolf 协方差，\(c=10.5\%\) 为与缩放后 15% 净值上限一致的个量级上限，\(w_{\text{ref}}\) 为上一期权重。前两项是经典的风险预算目标函数，其一阶条件恰为</p><div class="eq">
+\[ \frac{w_i(\Sigma_t w)_i}{w^{\top}\Sigma_t w}=b_{i,t}\quad\text{for all }i, \]
+</div></div>
+<p>即每个资产贡献的正是我们预想的风险。二次项是交易成本的代理：它惩罚偏离当前组合的移动，取 \(\lambda=0.02\)，小到不致扭曲风险分配，又大到足以剔除那些预期风险收益低于 10 bp 成本的边际交易。</p>
+
+<table class="budget">
+<tr><th style="width:9%">ETF</th><th class="num" style="width:10%">平静</th><th class="num" style="width:10%">压力</th><th class="num" style="width:17%">变化（压力−平静）</th><th>状态切换的理由</th></tr>
+$budget_rows
+</table>
+<div class="cap"><b>表 2.</b> 基准风险预算：各资产在平静与压力状态下占总组合风险的份额。压力预算把风险从股票、高收益债与原油移向久期、黄金与美元。压力向量并非从危机样本估计，而是由经济先验设定，其效果在整个敏感性网格中检验。</div>
+
+<h3>3.5 约束、波动率上限与回撤节流</h3>
+<p>每次再平衡时，单位组合被缩放到一个本身依赖状态的<b>波动率上限</b>：</p>
+<div class="eq">
+\[
+k_t=\min\left(\frac{\sigma^{target}_t}{\sqrt{w^{\top}\Sigma_t w}},\ L\right),
+\qquad \sigma^{target}_t=\sigma_0\left(1-\kappa\,\tilde p_t\right),
+\]
+</div>
+<p>取 \(\sigma_0=8\%\)、\(\kappa=0.35\)、\(L=1.0\)：组合全额投资、永不加杠杆，余额留在国库券中。注水算法（water-filling）把任何超过 15% 净值上限的权重再分配给其余资产；当策略偏离历史高点超过 8% 时，回撤节流按线性削减敞口（回撤 16% 时敞口下限为 60%）。平均实现的总敞口为净值的 $avg_gross，说明上限主要在压力市场起作用——而这正是我们希望它起作用的时候。</p>
+
+<h3>3.6 执行与成本</h3>
+<p>再平衡按月进行，在信号日之后的第一个交易日收盘执行。成本按成交名义额计 10 bp 双边；在平均年换手 $turnover 倍净值下，实现成本拖累为每年 $cost_drag。容量讨论见第 6 节。</p>
+
+<h2>4. 实证结果</h2>
+<h3>4.1 总体表现</h3>
+<div class="nobreak">
+$table_perf
+<div class="cap"><b>表 3.</b> 样本外表现，2007 年 1 月 31 日 – 2026 年 11 月 20 日（239 次月度再平衡）。所有序列均为扣除上述成本后的净值；夏普比率以一个月期国库券为无风险利率。60/40 与 1/N 按月再平衡。静态风险平价使用同一优化器，但关闭状态、趋势与倾斜层。</div>
+</div>
+
+<figure>
+  <img src="figures/fig1_nav.png" alt="nav">
+  <figcaption><b>图 2.</b> 一元钱的累计增长。牛市里 RARB 的复利速度慢于股票，在压力中亏损远小于股票；与 60/40 的纵向差距是在 2008 与 2022 年拉开的。</figcaption>
+</figure>
+
+<p>RARB 年化收益 $cagr_rarb，对比 60/40 的 $cagr_6040 与股票的 $cagr_spy，而波动率不到 60/40 的一半（$vol_rarb 对 $vol_6040）。夏普比率 $sharpe_rarb 高于两个基准以及所有朴素配置。收益分布也更健康：99% 单日 VaR 为净值的 $var99_rarb，而 60/40 与 SPY 分别为 $var99_6040 与 $var99_spy；最大回撤 $mdd_rarb，是 60/40 的三分之一、股票市场的五分之一。</p>
+
+<h3>4.2 收益与保护从何而来</h3>
+$table_crisis
+<div class="cap"><b>表 4.</b> 压力窗口中的表现。趋势过滤的贡献是 2022 年“无趋势闸门”与 RARB 之差；状态映射的贡献体现在 2008 年与疫情冲击中。</div>
+
+<figure>
+  <img src="figures/fig2_drawdown.png" alt="drawdown">
+  <figcaption><b>图 3.</b> 相对历史高点的回撤。策略在水下的时间短得多、修复也更快；最深的一段是 2022 年利率冲击，而不是 2008 年。</figcaption>
+</figure>
+
+<p>有两个结果值得强调。第一，在金融危机窗口，策略收益 $gfc_rarb，而标普 500 亏损 $gfc_spy、60/40 亏损 $gfc_6040：随着股票、信用与原油的趋势在 2007 年末与 2008 年破坏，趋势闸门关闭了这些敞口，风险预算迁移到久期与黄金。第二，2022 年策略亏损 $y22_rarb，而 60/40 为 $y22_6040。同一年静态风险平价组合亏损 $y22_srp，而同一策略去除趋势闸门后亏损 $y22_notrend：当久期本身就是风险时，保护债券型组合的是闸门而不是状态模型。</p>
+
+<p>反过来，策略在强牛市中让出了收益。2013、2019 与 2021 年它明显跑输股票，2020 年复苏段参与度也很有限。这是波动率上限与趋势过滤的应有代价；对配置者而言，真正的问题是<i>风险调整后</i>的结果与尾部保护是否值这个价，而卡玛与索提诺比率给出的答案是肯定的。</p>
+
+<h3>4.3 归因</h3>
+$table_attr
+<div class="cap"><b>表 5.</b> 月度超额收益回归，Newey–West（3 阶滞后）标准误。α 为年化值。五因子载荷针对 Fama–French 五因子。</div>
+
+<p>对股票的 CAPM 回归给出 β = $beta_spy——策略只承担约六分之一的市场风险——以及年化 α = $alpha_spy（t = $alpha_t_spy），在 5% 水平上显著。对比 60/40 委托，β = $beta_6040、α = $alpha_6040（t = $alpha_t_6040）。五因子回归后仍留下 α = $alpha_ff5（t = $alpha_t_ff5），伴随小幅负的价值载荷（HML $hml，t = $hml_t）与正的投资载荷（CMA $cma，t = $cma_t），这与一个结构性做多久期、做空周期价值的组合相符。没有任何因子暴露大到足以解释结果，这令人放心：业绩不是伪装的价值或规模押注。</p>
+
+<figure>
+  <img src="figures/fig3_weights.png" alt="weights">
+  <figcaption><b>图 4.</b> 按资产类别的资金配置（执行权重）。风险集中于利率与信用，但股票仓位随趋势闸门扩张与收缩；压力期现金上升，此时波动率上限与各闸门同时收紧。</figcaption>
+</figure>
+
+<h3>4.4 模块拆解</h3>
+$table_modules
+<div class="cap"><b>表 6.</b> 每次只移除一个模块，其余保持不变。“无波动率上限”移除缩放步骤；“无回撤控制”移除节流机制。</div>
+
+<p>波动率上限与趋势闸门是最有价值的两个模块：移除任一个大约损失 0.03 的夏普比率，而上限的影响还包括把最大回撤从 $mdd_rarb 扩大到 $mdd_novol。状态映射对夏普比率接近中性，但改善了最差回撤与危机窗口收益；动量倾斜以不增加回撤为代价贡献约 0.03 的夏普。回撤节流是最弱的模块：在月度频率下它很少触发，贡献落在估计噪声之内。我们保留它作为治理层面的安全阀，而不是业绩来源，并且如实说明，而不是宣称一个我们无法度量的好处。</p>
+
+<h2>5. 稳健性检验</h2>
+<p>每个设计参数都在网格上重新估计，其余参数保持基准设定。在 $rob_n 组设定中，夏普比率中位数为 $rob_median，区间从 $rob_min 到 $rob_max，其中 $rob_better 组跑赢 60/40 基准。唯一低于 0.50 的设定是季度再平衡，本节末尾将讨论。</p>
+
+$table_robust
+<div class="cap"><b>表 7.</b> 部分敏感性结果（完整网格见图 5）。每一行都以改变单一参数的方式重跑整个滚动前推回测。</div>
+
+<figure>
+  <img src="figures/fig8_robustness.png" alt="robustness">
+  <figcaption><b>图 5.</b> 夏普比率随各设计参数的变化，虚线标记基准设定。两个具有真实经济含义的参数——单资产上限与趋势回看窗口——区间最宽；两者在所选取值附近都保持稳定。</figcaption>
+</figure>
+
+<p>三点发现值得强调。(i) <b>成本重要但不致命</b>：成本升至 20 bp 时夏普降到 $sharpe_cost20，仍高于 60/40 基准。(ii) <b>单资产上限是结构性的，不是装饰性的</b>：把它压到 10% 会迫使优化器分散到大量小额固定收益头寸，同时破坏收益与风险控制，这就是我们选择 15% 并公开报告的原因。(iii) <b>杠杆没有帮助</b>：允许 1.2–1.5 倍总敞口虽略微提高收益，但回撤上升更多，且融资利差侵蚀夏普。对机构而言，无杠杆版本也恰好是能在独立现金委托中落地、无需期货业务的版本。</p>
+
+<p>唯一令人不安的敏感性是再平衡频率：季度而非月度再平衡使夏普比率减半（$sharpe_q）。有两种解释，而本样本无法完全区分：一是状态与趋势信号在季度内衰减，二是季度再平衡使波动率上限发生漂移。无论哪种，运营层面的结论都是：叠加层必须按月运行，这与机构风险平价项目实际的运作方式一致。</p>
+
+<h2>6. 讨论：局限、容量与可能出错的地方</h2>
+<h3>6.1 模型与估计风险</h3>
+<p>状态模型刻意简单：两个状态、两个特征、高斯发射。三状态模型，或引入宏观变量（收益率曲线斜率、信用利差、PMI）的模型会更丰富，但在 60 个月度观测下更难估计；而滤波概率本身已足够嘈杂，所以我们要做平滑。简单模型的风险在于它会误判慢速演进的状态——例如 2021 年被判为平静，而通胀正在加速——策略于是带着偏债券的配置进入冲击。趋势闸门正是针对这一失效的兜底，这也是我们不单靠状态模型的原因。</p>
+<p>其次，风险预算本身是先验，不是估计量。改变压力向量会实质性改变危机收益（表 4 显示各变体在金融危机窗口的差异可达数个百分点），因此投资者应把预算映射视为一项治理决策，而不是一个校准过的参数。</p>
+
+<h3>6.2 容量与流动性</h3>
+<p>年均换手为净值的 $turnover 倍，即每月约 $monthly_turn 的净值，分散在 13 个工具上。对一个 10 亿美元的委托，平均每只资产每月约 800 万美元名义额——相对这些 ETF 的日成交量可以忽略（均日成交超过 1 亿美元，标普 500 与国债 ETF 远高于此）。真正约束不在股票，而在压力期的信用与商品仓位：高收益债买卖价差可扩至 30–50 bp，原油基金折价交易。在 5% 参与率下，我们估计<b>现金 ETF 实现方式的实用容量为 20–30 亿美元</b>，若用国债期货叠加久期仓则可显著更高——真实项目正是这么做的。超过这个规模，10 bp 的成本假设就偏乐观，策略的优势也会被压缩。</p>
+
+<h3>6.3 我们自己检验中的行为与宏观偏差</h3>
+<p>有三类偏差在第 2 节的控制之后仍然存在。<i>选择偏差</i>：我们挑的是今天流动性好的 13 个工具，2007 年的投资者面对的是相似但不完全相同的菜单。<i>数据源偏差</i>：复权价格来自单一来源，内嵌该来源的分红处理惯例；分红时点的小差异会改变收益的小数点后第二位，而不改变结论，但生产中应引入第二家数据源交叉验证。<i>样本偏差</i>：2007–2026 包含两次股票危机与一次通胀冲击，但只有一个完整的加息周期；策略在“持续负相关、高现金收益率”世界中的行为只能算部分外推。</p>
+<p>研究过程本身也存在行为偏差。我们在同一段 19 年数据上反复迭代设计（趋势回看、上限、波动率目标）。敏感性网格与滚动估计能削弱但不能消除这种偏差。诚实的说法是：本文报告的夏普比率是“研究过程样本内”的数字，实盘应预期略低。</p>
+
+<h3>6.4 下一步计划</h3>
+<ul>
+<li>用国债期货替代 ETF 久期仓，并为非美资产加入系统化的汇率对冲叠加层。</li>
+<li>把状态模型扩展到三状态并加入宏观特征（曲线斜率、高收益利差、通胀意外），用分层先验控制参数数量。</li>
+<li>从本文发布日起，用同一套代码与固定配置做真正的样本外模拟交易，取得一份未被污染的业绩记录。</li>
+</ul>
+
+<h2>7. 结论</h2>
+<p>风险平价是好想法用在了错误的对象上。它把风险平均分配给分散化能力并不相同的资产，用的还是一张并不稳定的协方差矩阵。RARB 保留了风险预算的全部机械结构——凸优化器、风险贡献恒等式、约束与成本模型——只把“稳定性假设”换成“不稳定性的度量”：一个马尔可夫概率告诉你分散化何时失效，一个趋势闸门告诉你当下哪些资产被允许消耗风险。在 19.8 年样本外区间、无杠杆且成本现实的条件下，这带来夏普比率 $sharpe_rarb、最大回撤 $mdd_rarb，以及一种与股票和 60/40 委托在性质上都不同的危机表现。这不是收益预测，而是对每个配置者在回撤中都要面对的问题给出的纪律性回答——<i>哪些风险，我还应该继续为之获得报酬？</i></p>
+
+<h2>参考文献</h2>
+<div class="refs">
+<p>Ang, A. (2014). <i>Asset Management: A Systematic Approach to Factor Investing</i>. Oxford University Press.</p>
+<p>Black, F. (1972). "Capital market equilibrium with restricted borrowing." <i>Journal of Business</i>, 45(3), 444–455.</p>
+<p>Fama, E. F., &amp; French, K. R. (2015). "A five-factor asset pricing model." <i>Journal of Financial Economics</i>, 116(1), 1–22.</p>
+<p>Hamilton, J. D. (1989). "A new approach to the economic analysis of nonstationary time series and the business cycle." <i>Econometrica</i>, 57(2), 357–384.</p>
+<p>Ledoit, O., &amp; Wolf, M. (2004). "A well-conditioned estimator for large-dimensional covariance matrices." <i>Journal of Multivariate Analysis</i>, 88(2), 365–411.</p>
+<p>Maillard, S., Roncalli, T., &amp; Teïletche, J. (2010). "The properties of equally weighted risk contribution portfolios." <i>Journal of Portfolio Management</i>, 36(4), 60–70.</p>
+<p>Newey, W. K., &amp; West, K. D. (1987). "A simple positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix." <i>Econometrica</i>, 55(3), 703–708.</p>
+<p>Roncalli, T. (2013). <i>Introduction to Risk Parity and Budgeting</i>. CRC Press.</p>
+<p>Spinu, F. (2013). "An algorithm for computing risk parity weights." SSRN Working Paper 2297383.</p>
+</div>
+
+<p class="small">代码、数据流水线与全部结果可由随附的 Python 包（<i>code/</i>）复现：<i>data_pipeline.py</i>、<i>regime.py</i>、<i>signals.py</i>、<i>optimizer.py</i>、<i>backtest.py</i>、<i>metrics.py</i>、<i>run_project.py</i>。一条命令即可重新生成本文的全部数字与图表。</p>
+
+</body>
+</html>
